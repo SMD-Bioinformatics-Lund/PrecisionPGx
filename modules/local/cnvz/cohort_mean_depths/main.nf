@@ -27,6 +27,7 @@ process COHORT_MEAN_DEPTHS  {
         """
 
     stub:
+        def prefix = task.ext.prefix ?: "${params.trace_report_suffix}"
         """
         python --version
         python3 --version
