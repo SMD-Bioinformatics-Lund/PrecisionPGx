@@ -29,6 +29,7 @@ process CALCULATE_CN  {
         """
 
     stub:
+        def prefix = task.ext.prefix ?: "${meta.id}"
         """
         python --version
         python3 --version
