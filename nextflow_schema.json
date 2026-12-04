@@ -100,6 +100,16 @@
             "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
             "fa_icon": "fas fa-file"
           },
+	  "hla_fasta": {
+            "type": "string",
+            "format": "file-path",
+            "exists": true,
+            "mimetype": "text/plain",
+            "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+            "description": "Path to HLA FASTA reference file.",
+            "help_text": "This parameter is *mandatory* if the `hla_calling` subworkflow is included.",
+            "fa_icon": "fas fa-file"
+          },
           "genome": {
             "type": "string",
             "description": "Name of iGenomes reference.",
@@ -392,6 +402,15 @@
             "fa_icon": "fas fa-file",
             "pattern": "^\\S+\\.vcf(\\.gz)?$",
             "description": "Path to pharmcat positions vcf file.",
+            "help_text": "Positions used by PharmCAT."
+          },
+	   "pharmcat_positions_no_chr": {
+            "type": "string",
+            "exists": true,
+            "format": "path",
+            "fa_icon": "fas fa-file",
+            "pattern": "^\\S+\\.vcf(\\.gz)?$",
+            "description": "Path to pharmcat positions vcf file where chr are annotated without chr.",
             "help_text": "Positions used by PharmCAT."
           },
           "pharmcat_positions_index": {

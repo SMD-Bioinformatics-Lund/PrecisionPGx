@@ -152,6 +152,13 @@
                             "modules"
                         ]
                     },
+                    "optitype": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": [
+                            "modules"
+                        ]
+                    },
                     "pharmcat/matcher": {
                         "branch": "master",
                         "git_sha": "b14f0e970a439c814771f7af37810c941a896455",
@@ -330,6 +337,20 @@
                     "verifybamid/verifybamid2": {
                         "branch": "master",
                         "git_sha": "2ad28db4a5a82972c1210dfa7c85f035bb80c4de",
+                        "installed_by": [
+                            "modules"
+                        ]
+                    },
+                    "yara/index": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": [
+                            "modules"
+                        ]
+                    },
+                    "yara/mapper": {
+                        "branch": "master",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": [
                             "modules"
                         ]
