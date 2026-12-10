@@ -157,21 +157,24 @@
                         "git_sha": "b14f0e970a439c814771f7af37810c941a896455",
                         "installed_by": [
                             "modules"
-                        ]
+                        ],
+                        "patch": "modules/nf-core/pharmcat/matcher/pharmcat-matcher.diff"
                     },
                     "pharmcat/phenotyper": {
                         "branch": "master",
                         "git_sha": "b14f0e970a439c814771f7af37810c941a896455",
                         "installed_by": [
                             "modules"
-                        ]
+                        ],
+                        "patch": "modules/nf-core/pharmcat/phenotyper/pharmcat-phenotyper.diff"
                     },
                     "pharmcat/reporter": {
                         "branch": "master",
                         "git_sha": "b14f0e970a439c814771f7af37810c941a896455",
                         "installed_by": [
                             "modules"
-                        ]
+                        ],
+                        "patch": "modules/nf-core/pharmcat/reporter/pharmcat-reporter.diff"
                     },
                     "pharmcat/vcfpreprocessor": {
                         "branch": "master",
