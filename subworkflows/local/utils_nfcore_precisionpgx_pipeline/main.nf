@@ -378,6 +378,11 @@ def toolCitationText() {
         params.analysis_type.equals('panel')   ? "" :   "UCSC Bigwig and Bigbed (Kent et al., 2010),",
     ]
 
+    // With qc_bam skipped only the depth steps (SAMtools) run
+    if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
+        qc_bam_text = [ "SAMtools (Li et al., 2009)," ]
+    }
+
     pharmcat_text = [
         "PharmCAT (Sangkuhl et al., 2020)",
         "PharmCAT (Klein et al., 2018)",
@@ -443,6 +448,13 @@ def toolBibliographyText() {
         params.analysis_type.equals('panel') ? "" : "<li>Eisfeldt, J., Vezzi, F., Olason, P., Nilsson, D., & Lindstrand, A. (2017). TIDDIT, an efficient and comprehensive structural variant caller for massive parallel sequencing data. F1000Research, 6, 664. https://doi.org/10.12688/f1000research.11168.2</li>",
         params.analysis_type.equals('panel') ? "" : "<li>Freed, D., Aldana, R., Weber, J. A., & Edwards, J. S. (2017). The Sentieon Genomics Tools–A fast and accurate solution to variant calling from next-generation sequence data. BioRxiv, 115717.</li>",
     ]
+
+    // With qc_bam skipped only the depth steps (SAMtools) run
+    if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
+        qc_bam_text = [
+            "<li>Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., Durbin, R., & 1000 Genome Project Data Processing Subgroup. (2009). The Sequence Alignment/Map format and SAMtools. Bioinformatics, 25(16), 2078–2079. https://doi.org/10.1093/bioinformatics/btp352</li>"
+        ]
+    }
 
     pharmcat_text = [
         "Sangkuhl, K., Whirl‐Carrillo, M., Whaley, R. M., Woon, M., Lavertu, A., Altman, R. B., ... & Klein, T. E. (2020). Pharmacogenomics clinical annotation tool (Pharm CAT). Clinical Pharmacology & Therapeutics, 107(1), 203-210.",

@@ -182,7 +182,20 @@ Input parameters in json format and software versions in yml format.
 ### `qc_bam`
 
 Output from qc analysis of bam files.
-Qualimap output in sample subfolders.
+
+<details markdown="1">
+<summary>Output files:</summary>
+
+- `{outputdir}/qc_bam/`
+  - `*_multiplemetrics.CollectMultipleMetrics.*`, `*_hsmetrics.CollectHsMetrics.*`: Picard metrics.
+  - `*_mosdepth.*`: mosdepth coverage.
+  - `*_wgsmetrics*`, TIDDIT and Chromograph coverage files: whole genome data only.
+  - `*.selfSM`: VerifyBamID2 contamination estimate, when its resources are given.
+  - `target_depth/`: depth over the target regions and the target pass regions BED.
+
+</details>
+
+With `skip_subworkflows: qc_bam` only `target_depth/` is written; it is needed by CNV calling and PharmCAT.
 
 ### `snv_calls`
 
