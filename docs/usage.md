@@ -376,7 +376,7 @@ platform: illumina
 
 #*************************
 #Workflow options
-#null/cyp2d6_calling,hla_calling,cnv_calling
+#null/cyp2d6_calling,hla_calling,cnv_calling,qc_bam (commas only: no spaces or empty entries)
 skip_subworkflows: hla_calling,cnv_calling
 
 #*************************
@@ -630,7 +630,7 @@ The subworkflow marks duplicate reads with picard MarkDuplicates or sentieon ded
 Quality control by analysis of BAM-files.
 #### QC statistics  
 
-This subworkflow calculates statistics with `picard`, `tiddit`, `chromograph`, `qualimap` and `mosdepth`.
+This subworkflow calculates statistics with `picard`, `mosdepth` and, for whole genome data, `tiddit` and `chromograph`.
 
 When input data is from whole genome sequencing the subworkflow calculates additional metrics.
 
@@ -642,6 +642,16 @@ Set input data type with config parameter `analysis_type`.
 The subworkflow estimates contamination with `verifybamid2`.
 
 *Not tested* 
+
+#### Target depth
+`samtools depth` calculates the depth over the target regions, and the target pass regions BED marks the positions with enough coverage. These two steps always run, also when the QC statistics are skipped: CNV calling uses the depth files and PharmCAT uses the target pass regions.
+
+#### Skipping the QC statistics
+The QC statistics can take a long time on whole genome BAMs, and BAMs from other pipelines may already have their QC. Skip them by adding "qc_bam" to the config parameter `skip_subworkflows`.
+
+`skip_subworkflows`: qc_bam
+
+This skips `picard` (CollectMultipleMetrics, CollectHsMetrics, CollectWgsMetrics), `sentieon` WgsMetrics, `mosdepth`, `tiddit`, `chromograph` and `verifybamid2`. The target depth steps still run, and the MultiQC report is still made, without the skipped statistics.
 
 #### Output folder
 `qc_bam`

@@ -343,7 +343,7 @@ def genomeExistsError() {
 //
 // Generate methods description for MultiQC
 //
-def toolCitationText() {
+def toolCitationText(markdup_ran = true) {
 
     def align_text                      = []
     def haplotype_calls_text            = []
@@ -378,6 +378,16 @@ def toolCitationText() {
         params.analysis_type.equals('panel')   ? "" :   "UCSC Bigwig and Bigbed (Kent et al., 2010),",
     ]
 
+    // With qc_bam skipped only the depth steps (SAMtools) run.
+    // Picard is then cited only if Picard MarkDuplicates ran in alignment:
+    // not for BAM input, and not with sentieon (which has its own dedup).
+    if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
+        qc_bam_text = [
+            markdup_ran ? "Picard (Broad Institute, 2023)," : "",
+            "SAMtools (Li et al., 2009),",
+        ]
+    }
+
     pharmcat_text = [
         "PharmCAT (Sangkuhl et al., 2020)",
         "PharmCAT (Klein et al., 2018)",
@@ -410,7 +420,7 @@ def toolCitationText() {
     return citation_text.join(' ').trim()
 }
 
-def toolBibliographyText() {
+def toolBibliographyText(markdup_ran = true) {
 
     def align_text                  = []
     def haplotype_calls_text        = []
@@ -444,6 +454,16 @@ def toolBibliographyText() {
         params.analysis_type.equals('panel') ? "" : "<li>Freed, D., Aldana, R., Weber, J. A., & Edwards, J. S. (2017). The Sentieon Genomics Tools–A fast and accurate solution to variant calling from next-generation sequence data. BioRxiv, 115717.</li>",
     ]
 
+    // With qc_bam skipped only the depth steps (SAMtools) run.
+    // Picard is then cited only if Picard MarkDuplicates ran in alignment:
+    // not for BAM input, and not with sentieon (which has its own dedup).
+    if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
+        qc_bam_text = [
+            markdup_ran ? "<li>Broad Institute. (2023). Picard Tools. In Broad Institute, GitHub repository. http://broadinstitute.github.io/picard/</li>" : "",
+            "<li>Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., Durbin, R., & 1000 Genome Project Data Processing Subgroup. (2009). The Sequence Alignment/Map format and SAMtools. Bioinformatics, 25(16), 2078–2079. https://doi.org/10.1093/bioinformatics/btp352</li>"
+        ]
+    }
+
     pharmcat_text = [
         "Sangkuhl, K., Whirl‐Carrillo, M., Whaley, R. M., Woon, M., Lavertu, A., Altman, R. B., ... & Klein, T. E. (2020). Pharmacogenomics clinical annotation tool (Pharm CAT). Clinical Pharmacology & Therapeutics, 107(1), 203-210.",
         "Klein, T. E., & Ritchie, M. D. (2018). PharmCAT: a pharmacogenomics clinical annotation tool. Clinical Pharmacology & Therapeutics, 104(1), 19-22."
@@ -475,7 +495,7 @@ def toolBibliographyText() {
     return reference_text.join(' ').trim()
 }
 
-def methodsDescriptionText(mqc_methods_yaml) {
+def methodsDescriptionText(mqc_methods_yaml, markdup_ran = true) {
     // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
     def meta = [:]
     meta.workflow = workflow.toMap()
@@ -496,8 +516,8 @@ def methodsDescriptionText(mqc_methods_yaml) {
     meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
 
     // Tool references
-    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    meta["tool_bibliography"] = toolBibliographyText()
+    meta["tool_citations"] = toolCitationText(markdup_ran).replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
+    meta["tool_bibliography"] = toolBibliographyText(markdup_ran)
 
 
     def methods_text = mqc_methods_yaml.text

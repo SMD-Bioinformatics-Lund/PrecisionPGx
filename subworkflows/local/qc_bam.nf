@@ -30,36 +30,53 @@ workflow QC_BAM {
         ch_svd_ud                   // channel: [optional] [ path(ud) ]
 
     main:
-        ch_cov      = Channel.empty()
-        ch_tiddit   = Channel.empty()
+        // Report-only QC tools can be skipped with --skip_subworkflows qc_bam.
+        // SAMTOOLS_DEPTH and TARGET_PASS_REGIONS below always run: CNV calling
+        // needs the depth TSVs and PharmCAT needs the pass-region BEDs.
+        def skip_qc = params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')
 
-        PICARD_COLLECTMULTIPLEMETRICS (ch_bam_bai, ch_genome_fasta, ch_genome_fai)
+        ch_multiple_metrics = Channel.empty()
+        ch_hs_metrics       = Channel.empty()
+        ch_d4               = Channel.empty()
+        ch_global_dist      = Channel.empty()
+        ch_self_sm          = Channel.empty()
+        ch_cov              = Channel.empty()
+        ch_tiddit           = Channel.empty()
 
-        ch_bam_bai
-            .combine(ch_bait_intervals)
-            .combine(ch_target_intervals)
-            .set { ch_hsmetrics_in}
+        if (!skip_qc) {
+            PICARD_COLLECTMULTIPLEMETRICS (ch_bam_bai, ch_genome_fasta, ch_genome_fai)
+            ch_multiple_metrics = PICARD_COLLECTMULTIPLEMETRICS.out.metrics
 
-        PICARD_COLLECTHSMETRICS (ch_hsmetrics_in, ch_genome_fasta, ch_genome_fai, ch_genome_dict, [[],[]])
+            ch_bam_bai
+                .combine(ch_bait_intervals)
+                .combine(ch_target_intervals)
+                .set { ch_hsmetrics_in}
 
-        ch_bam_bai.combine(ch_target_bed_uncompressed).set{ch_mosdepth_in}
-        MOSDEPTH (ch_mosdepth_in, ch_genome_fasta)
+            PICARD_COLLECTHSMETRICS (ch_hsmetrics_in, ch_genome_fasta, ch_genome_fai, ch_genome_dict, [[],[]])
+            ch_hs_metrics = PICARD_COLLECTHSMETRICS.out.metrics
 
-        // COLLECT WGS METRICS
-        if (!params.analysis_type.equals("panel")) {
-            PICARD_COLLECTWGSMETRICS_WG ( ch_bam_bai, ch_genome_fasta, ch_genome_fai, ch_intervals_wgs )
-            SENTIEON_WGSMETRICS_WG ( ch_bam_bai, ch_genome_fasta, ch_genome_fai, ch_intervals_wgs.map{ interval -> [[:], interval]} )
-            ch_cov   = Channel.empty().mix(PICARD_COLLECTWGSMETRICS_WG.out.metrics, SENTIEON_WGSMETRICS_WG.out.wgs_metrics)
+            ch_bam_bai.combine(ch_target_bed_uncompressed).set{ch_mosdepth_in}
+            MOSDEPTH (ch_mosdepth_in, ch_genome_fasta)
+            ch_d4          = MOSDEPTH.out.per_base_d4
+            ch_global_dist = MOSDEPTH.out.global_txt
 
-            TIDDIT_COV (ch_bam_bai, [[],[]]).set { tiddit_cov } // 2nd pos. arg is req. only for cram input
-            ch_tiddit = Channel.empty().mix(tiddit_cov.wig)
+            // COLLECT WGS METRICS
+            if (!params.analysis_type.equals("panel")) {
+                PICARD_COLLECTWGSMETRICS_WG ( ch_bam_bai, ch_genome_fasta, ch_genome_fai, ch_intervals_wgs )
+                SENTIEON_WGSMETRICS_WG ( ch_bam_bai, ch_genome_fasta, ch_genome_fai, ch_intervals_wgs.map{ interval -> [[:], interval]} )
+                ch_cov   = Channel.empty().mix(PICARD_COLLECTWGSMETRICS_WG.out.metrics, SENTIEON_WGSMETRICS_WG.out.wgs_metrics)
 
-            CHROMOGRAPH_COV([[:],[]], TIDDIT_COV.out.wig, [[:],[]], [[:],[]], [[:],[]], [[:],[]], [[:],[]])
+                TIDDIT_COV (ch_bam_bai, [[],[]]).set { tiddit_cov } // 2nd pos. arg is req. only for cram input
+                ch_tiddit = Channel.empty().mix(tiddit_cov.wig)
+
+                CHROMOGRAPH_COV([[:],[]], TIDDIT_COV.out.wig, [[:],[]], [[:],[]], [[:],[]], [[:],[]], [[:],[]])
+            }
+
+            // Check contamination
+            ch_svd_in = ch_svd_ud.combine(ch_svd_mu).combine(ch_svd_bed).collect()
+            VERIFYBAMID_VERIFYBAMID2(ch_bam_bai, ch_svd_in, [], ch_genome_fasta.map {it-> it[1]})
+            ch_self_sm = VERIFYBAMID_VERIFYBAMID2.out.self_sm
         }
-
-        // Check contamination
-        ch_svd_in = ch_svd_ud.combine(ch_svd_mu).combine(ch_svd_bed).collect()
-        VERIFYBAMID_VERIFYBAMID2(ch_bam_bai, ch_svd_in, [], ch_genome_fasta.map {it-> it[1]})
 
         // Samtools depth
         SAMTOOLS_DEPTH (
@@ -73,13 +90,13 @@ workflow QC_BAM {
         )
         
     emit:
-        multiple_metrics = PICARD_COLLECTMULTIPLEMETRICS.out.metrics // channel: [ val(meta), path(metrics) ]
+        multiple_metrics = ch_multiple_metrics                       // channel: [ val(meta), path(metrics) ]
         tiddit_wig       = ch_tiddit                                 // channel: [ val(meta), path(wig) ]
-        hs_metrics       = PICARD_COLLECTHSMETRICS.out.metrics       // channel: [ val(meta), path(metrics) ]
-        d4               = MOSDEPTH.out.per_base_d4                  // channel: [ val(meta), path(d4) ]
-        global_dist      = MOSDEPTH.out.global_txt                   // channel: [ val(meta), path(txt) ]
-        self_sm          = VERIFYBAMID_VERIFYBAMID2.out.self_sm      // channel: [ val(meta), path(selfSM) ]
+        hs_metrics       = ch_hs_metrics                             // channel: [ val(meta), path(metrics) ]
+        d4               = ch_d4                                     // channel: [ val(meta), path(d4) ]
+        global_dist      = ch_global_dist                            // channel: [ val(meta), path(txt) ]
+        self_sm          = ch_self_sm                                // channel: [ val(meta), path(selfSM) ]
         cov              = ch_cov                                    // channel: [ val(meta), path(metrics) ]
         target_depth_tsv = SAMTOOLS_DEPTH.out.tsv                    // channel: [ val(meta), path(tsv) ]
-        target_pass_bed  = TARGET_PASS_REGIONS.out.pass_bed          // channel: [ val(meta), path(bed) ] 
+        target_pass_bed  = TARGET_PASS_REGIONS.out.pass_bed          // channel: [ val(meta), path(bed) ]
 }
