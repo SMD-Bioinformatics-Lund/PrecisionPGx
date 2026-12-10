@@ -343,7 +343,7 @@ def genomeExistsError() {
 //
 // Generate methods description for MultiQC
 //
-def toolCitationText() {
+def toolCitationText(markdup_ran = true) {
 
     def align_text                      = []
     def haplotype_calls_text            = []
@@ -379,10 +379,11 @@ def toolCitationText() {
     ]
 
     // With qc_bam skipped only the depth steps (SAMtools) run.
-    // Picard MarkDuplicates still runs in alignment for every aligner except sentieon.
+    // Picard is then cited only if Picard MarkDuplicates ran in alignment:
+    // not for BAM input, and not with sentieon (which has its own dedup).
     if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
         qc_bam_text = [
-            params.aligner.equals("sentieon") ? "" : "Picard (Broad Institute, 2023),",
+            markdup_ran ? "Picard (Broad Institute, 2023)," : "",
             "SAMtools (Li et al., 2009),",
         ]
     }
@@ -419,7 +420,7 @@ def toolCitationText() {
     return citation_text.join(' ').trim()
 }
 
-def toolBibliographyText() {
+def toolBibliographyText(markdup_ran = true) {
 
     def align_text                  = []
     def haplotype_calls_text        = []
@@ -454,10 +455,11 @@ def toolBibliographyText() {
     ]
 
     // With qc_bam skipped only the depth steps (SAMtools) run.
-    // Picard MarkDuplicates still runs in alignment for every aligner except sentieon.
+    // Picard is then cited only if Picard MarkDuplicates ran in alignment:
+    // not for BAM input, and not with sentieon (which has its own dedup).
     if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
         qc_bam_text = [
-            params.aligner.equals("sentieon") ? "" : "<li>Broad Institute. (2023). Picard Tools. In Broad Institute, GitHub repository. http://broadinstitute.github.io/picard/</li>",
+            markdup_ran ? "<li>Broad Institute. (2023). Picard Tools. In Broad Institute, GitHub repository. http://broadinstitute.github.io/picard/</li>" : "",
             "<li>Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., Durbin, R., & 1000 Genome Project Data Processing Subgroup. (2009). The Sequence Alignment/Map format and SAMtools. Bioinformatics, 25(16), 2078–2079. https://doi.org/10.1093/bioinformatics/btp352</li>"
         ]
     }
@@ -493,7 +495,7 @@ def toolBibliographyText() {
     return reference_text.join(' ').trim()
 }
 
-def methodsDescriptionText(mqc_methods_yaml) {
+def methodsDescriptionText(mqc_methods_yaml, markdup_ran = true) {
     // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
     def meta = [:]
     meta.workflow = workflow.toMap()
@@ -514,8 +516,8 @@ def methodsDescriptionText(mqc_methods_yaml) {
     meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
 
     // Tool references
-    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    meta["tool_bibliography"] = toolBibliographyText()
+    meta["tool_citations"] = toolCitationText(markdup_ran).replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
+    meta["tool_bibliography"] = toolBibliographyText(markdup_ran)
 
 
     def methods_text = mqc_methods_yaml.text
