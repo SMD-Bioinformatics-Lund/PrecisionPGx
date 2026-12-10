@@ -1,0 +1,41 @@
+Changes in component 'nf-core/pharmcat/reporter'
+Changes in 'pharmcat/reporter/main.nf':
+--- modules/nf-core/pharmcat/reporter/main.nf
++++ modules/nf-core/pharmcat/reporter/main.nf
+@@ -14,7 +14,7 @@
+     tuple val(meta), path("*.report.json")                                                    , optional: true  ,   emit: report_json
+     tuple val(meta), path("*.report.html")                                                    , optional: true  ,   emit: report_html
+     tuple val(meta), path("*.report.tsv")                                                     , optional: true  ,   emit: report_tsv
+-    tuple val("${task.process}"), val('pharmcat'), eval("pharmcat --version | cut -f2 -d ' '"), topic: versions ,   emit: versions_pharmcat
++    tuple val("${task.process}"), val('pharmcat'), eval("pharmcat --version | tail -n 1 | cut -f2 -d ' '"), topic: versions ,   emit: versions_pharmcat
+ 
+     when:
+     task.ext.when == null || task.ext.when
+
+'modules/nf-core/pharmcat/reporter/environment.yml' is unchanged
+Changes in 'pharmcat/reporter/meta.yml':
+--- modules/nf-core/pharmcat/reporter/meta.yml
++++ modules/nf-core/pharmcat/reporter/meta.yml
+@@ -73,7 +73,7 @@
+       - pharmcat:
+           type: string
+           description: The name of the tool
+-      - pharmcat --version | cut -f2 -d ' ':
++      - pharmcat --version | tail -n 1 | cut -f2 -d ' ':
+           type: eval
+           description: The expression to obtain the version of the tool
+ topics:
+@@ -84,7 +84,7 @@
+       - pharmcat:
+           type: string
+           description: The name of the tool
+-      - pharmcat --version | cut -f2 -d ' ':
++      - pharmcat --version | tail -n 1 | cut -f2 -d ' ':
+           type: eval
+           description: The expression to obtain the version of the tool
+ authors:
+
+'modules/nf-core/pharmcat/reporter/tests/nextflow.config' is unchanged
+'modules/nf-core/pharmcat/reporter/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/pharmcat/reporter/tests/main.nf.test' is unchanged
+************************************************************
