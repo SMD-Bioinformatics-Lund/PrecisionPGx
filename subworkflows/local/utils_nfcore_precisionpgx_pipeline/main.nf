@@ -378,9 +378,13 @@ def toolCitationText() {
         params.analysis_type.equals('panel')   ? "" :   "UCSC Bigwig and Bigbed (Kent et al., 2010),",
     ]
 
-    // With qc_bam skipped only the depth steps (SAMtools) run
+    // With qc_bam skipped only the depth steps (SAMtools) run.
+    // Picard MarkDuplicates still runs in alignment for every aligner except sentieon.
     if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
-        qc_bam_text = [ "SAMtools (Li et al., 2009)," ]
+        qc_bam_text = [
+            params.aligner.equals("sentieon") ? "" : "Picard (Broad Institute, 2023),",
+            "SAMtools (Li et al., 2009),",
+        ]
     }
 
     pharmcat_text = [
@@ -449,9 +453,11 @@ def toolBibliographyText() {
         params.analysis_type.equals('panel') ? "" : "<li>Freed, D., Aldana, R., Weber, J. A., & Edwards, J. S. (2017). The Sentieon Genomics Tools–A fast and accurate solution to variant calling from next-generation sequence data. BioRxiv, 115717.</li>",
     ]
 
-    // With qc_bam skipped only the depth steps (SAMtools) run
+    // With qc_bam skipped only the depth steps (SAMtools) run.
+    // Picard MarkDuplicates still runs in alignment for every aligner except sentieon.
     if (params.skip_subworkflows && params.skip_subworkflows.split(',').contains('qc_bam')) {
         qc_bam_text = [
+            params.aligner.equals("sentieon") ? "" : "<li>Broad Institute. (2023). Picard Tools. In Broad Institute, GitHub repository. http://broadinstitute.github.io/picard/</li>",
             "<li>Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., Durbin, R., & 1000 Genome Project Data Processing Subgroup. (2009). The Sequence Alignment/Map format and SAMtools. Bioinformatics, 25(16), 2078–2079. https://doi.org/10.1093/bioinformatics/btp352</li>"
         ]
     }

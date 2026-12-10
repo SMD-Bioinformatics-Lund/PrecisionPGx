@@ -376,7 +376,7 @@ platform: illumina
 
 #*************************
 #Workflow options
-#null/cyp2d6_calling,hla_calling,cnv_calling,qc_bam
+#null/cyp2d6_calling,hla_calling,cnv_calling,qc_bam (commas only: no spaces or empty entries)
 skip_subworkflows: hla_calling,cnv_calling
 
 #*************************
