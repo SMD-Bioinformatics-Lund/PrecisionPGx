@@ -72,13 +72,13 @@ CNV calculations. Read depth, proportional read depth, copy number and z-score i
 
 #### `cohort_means`
 
-Cohort mean values in all positions included in the target bed file. Calculated and used for copy number calculations if parameter `use_cohort_means = true`. The output file is named using the <trace_report_suffix>: YYYY-MM-DD_XX-XX-XX (same as used in the names of the `pipeline_info` files).
+Cohort mean values in all positions included in the target bed file. Calculated and used for copy number calculations if parameter `use_cohort_cn_means = true`.
 
 <details markdown="1">
 <summary>Output files:</summary>
 
 - `{outputdir}/cnv/cohort_means`
-  - `<trace_report_suffix>.mean_proportional_depths.csv`: CSV file.
+  - `cohort.mean_proportional_depths.csv`: CSV file.
 </details>
 
 #### `reports`

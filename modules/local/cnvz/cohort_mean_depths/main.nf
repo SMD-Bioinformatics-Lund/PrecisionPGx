@@ -14,7 +14,8 @@ process COHORT_MEAN_DEPTHS  {
         path "versions.yml",        emit: versions
 
     script:
-        def prefix = task.ext.prefix ?: "${params.trace_report_suffix}"
+        // No run-specific value here (such as params.trace_report_suffix): every variable the script mentions is part of the task hash used by -resume
+        def prefix = task.ext.prefix ?: "cohort"
 
         """
 
@@ -27,7 +28,8 @@ process COHORT_MEAN_DEPTHS  {
         """
 
     stub:
-        def prefix = task.ext.prefix ?: "${params.trace_report_suffix}"
+        // No run-specific value here (such as params.trace_report_suffix): every variable the script mentions is part of the task hash used by -resume
+        def prefix = task.ext.prefix ?: "cohort"
         """
         python --version
         python3 --version
