@@ -466,7 +466,7 @@
             "fa_icon": "fas fa-toggle-on",
             "description": "Specifies whether a PharmCAT report including selected genes will be generated.",
             "help_text": "Genes included in the column genes in the samplesheet will be included."
-          },
+          }
 	},
 	"required": ["pharmcat_positions", "pharmcat_positions_index", "pharmcat_uniallelic_pos", "pharmcat_uniallelic_pos_index", "pharmcat_reference_fasta", "pharmcat_reference_fasta_index", "pharmcat_reference_fasta_fai", "pharmcat_complete_report", "pharmcat_selected_report"]
       },
